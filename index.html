@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Surprise for Bestie</title>
+    
+    <!-- Importing Google Fonts for Typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;600&family=Pacifico&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- CSS Variables & Reset --- */
+        :root {
+            --primary-color: #ff4b1f;
+            --secondary-color: #ff9068;
+            --bg-gradient: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            --text-color: #ffffff;
+            --modal-bg: rgba(255, 255, 255, 0.95);
+            --modal-text: #333;
+            --whatsapp-green: #25D366;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body, html {
+            height: 100%;
+            width: 100%;
+            overflow: hidden; /* Prevent scrolling for the app-like feel */
+            font-family: 'Poppins', sans-serif;
+        }
+
+        /* --- 2. Animated Background --- */
+        .background-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-gradient);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            z-index: -1;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* --- Floating Particles (Simple CSS decoration) --- */
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            animation: floatUp 10s linear infinite;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+        }
+
+        /* --- Main Layout --- */
+        .container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            width: 100%;
+            text-align: center;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* --- 3. The Animated Trigger Button --- */
+        #initial-screen {
+            transition: opacity 0.8s ease-in-out, transform 0.8s ease-in-out;
+        }
+
+        .trigger-btn {
+            background: white;
+            color: #e73c7e;
+            border: none;
+            padding: 20px 40px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            font-family: 'Poppins', sans-serif;
+            position: relative;
+            overflow: hidden;
+            /* Pulse Animation */
+            animation: pulseBtn 2s infinite;
+            transition: transform 0.3s;
+        }
+
+        .trigger-btn:active {
+            transform: scale(0.95);
+        }
+
+        @keyframes pulseBtn {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 20px rgba(255, 255, 255, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+        }
+
+        /* --- 4. The Surprise Interface --- */
+        #message-screen {
+            display: none; /* Hidden initially */
+            opacity: 0;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .message-text {
+            font-family: 'Pacifico', cursive; /* Handwritten style */
+            font-size: 2.5rem;
+            color: white;
+            line-height: 1.4;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .message-text span {
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+        .love-emoji {
+            font-size: 4rem;
+            margin-top: 20px;
+            display: block;
+            animation: heartbeat 1.5s infinite;
+        }
+
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            15% { transform: scale(1.3); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.15); }
+            60% { transform: scale(1); }
+        }
+
+        /* --- 5. The Contact Modal (Popup) --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none; /* Click through when hidden */
+            transition: opacity 0.5s ease;
+            z-index: 100;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: var(--modal-bg);
+            padding: 30px;
+            border-radius: 20px;
+            width: 85%;
+            max-width: 400px;
+            text-align: center;
+            transform: scale(0.7);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+        }
+
+        .modal-title {
+            color: var(--modal-text);
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .whatsapp-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--whatsapp-green);
+            color: white;
+            text-decoration: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1rem;
+            box-shadow: 0 5px 15px rgba(37, 211, 102, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .whatsapp-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(37, 211, 102, 0.6);
+        }
+
+        .whatsapp-icon {
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+
+        /* Utilities */
+        .hidden {
+            opacity: 0;
+            pointer-events: none;
+            display: none !important;
+        }
+        
+        .visible-flex {
+            display: flex !important;
+            animation: fadeIn 1s forwards;
+        }
+
+        .visible-modal {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .visible-modal .modal-content {
+            transform: scale(1);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Animated Background -->
+    <div class="background-container">
+        <!-- Adding some pure CSS particles for atmosphere -->
+        <div class="particle" style="left: 10%; width: 20px; height: 20px; animation-duration: 7s;"></div>
+        <div class="particle" style="left: 70%; width: 30px; height: 30px; animation-duration: 12s;"></div>
+        <div class="particle" style="left: 40%; width: 10px; height: 10px; animation-duration: 15s;"></div>
+        <div class="particle" style="left: 85%; width: 25px; height: 25px; animation-duration: 9s;"></div>
+    </div>
+
+    <div class="container">
+        <!-- 1. Initial Screen: The Trigger -->
+        <div id="initial-screen">
+            <button class="trigger-btn" id="surprise-btn">
+                Click for a Surprise! ❤️
+            </button>
+        </div>
+
+        <!-- 2. Surprise Interface: Message -->
+        <div id="message-screen">
+            <h1 class="message-text" id="final-text">
+                You are my best friend.<br>Love you so much!
+            </h1>
+            <span class="love-emoji">💖</span>
+        </div>
+    </div>
+
+    <!-- 3. Popup Modal: Contact -->
+    <div id="contact-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h2 class="modal-title">Contact Us for More!</h2>
+            <p style="margin-bottom: 20px; color: #666; font-size: 0.9rem;">
+                Like this animation? Get your own website now.
+            </p>
+            <a href="https://wa.me/?text=Mujhe%20aisi%20hi%20ek%20website%20bana%20kar%20den." 
+               class="whatsapp-btn" 
+               target="_blank">
+                <span class="whatsapp-icon">💬</span> Chat on WhatsApp
+            </a>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const surpriseBtn = document.getElementById('surprise-btn');
+            const initialScreen = document.getElementById('initial-screen');
+            const messageScreen = document.getElementById('message-screen');
+            const finalText = document.getElementById('final-text');
+            const modal = document.getElementById('contact-modal');
+
+            // --- Split text logic for animation ---
+            // This splits the text content into <span> letters/words for individual animation
+            const textContent = finalText.innerHTML;
+            finalText.innerHTML = ''; // Clear text
+            
+            // Rebuild text with spans (splitting by space to animate words, preserving <br>)
+            const words = textContent.split(/(<br>| )/); 
+            words.forEach(word => {
+                if(word === "<br>") {
+                    finalText.innerHTML += "<br>";
+                } else if (word.trim() !== "") {
+                    // Create span for valid words
+                    const span = document.createElement('span');
+                    span.innerText = word;
+                    // Add a non-breaking space after the word
+                    finalText.appendChild(span);
+                    finalText.appendChild(document.createTextNode(' '));
+                }
+            });
+
+            // --- Event Listener ---
+            surpriseBtn.addEventListener('click', () => {
+                
+                // 1. Hide Button
+                initialScreen.style.opacity = '0';
+                initialScreen.style.transform = 'scale(0.8)';
+                
+                setTimeout(() => {
+                    initialScreen.classList.add('hidden');
+                    
+                    // 2. Show Message Screen
+                    messageScreen.classList.add('visible-flex');
+                    
+                    // 3. Trigger Text Animation (Staggered Effect)
+                    const spans = finalText.querySelectorAll('span');
+                    spans.forEach((span, index) => {
+                        setTimeout(() => {
+                            span.style.opacity = '1';
+                            span.style.transform = 'translateY(0)';
+                        }, index * 200); // 200ms delay between words
+                    });
+
+                    // 4. Start Timer for Popup (5 Seconds)
+                    setTimeout(() => {
+                        showPopup();
+                    }, 5000);
+
+                }, 800); // Wait for button fade out
+            });
+
+            function showPopup() {
+                modal.classList.add('visible-modal');
+            }
+
+            // Close modal if user clicks outside the white box (Optional UX improvement)
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.classList.remove('visible-modal');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
